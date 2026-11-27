@@ -5807,3 +5807,237 @@ html.cover-lock { overflow: hidden; }
 [data-theme='light'] .rk-plan em { color: #4f4f57; }
 [data-theme='light'] .rkc-effort-badge { background: #c0262c; }
 [data-theme='light'] .risk-box-title { color: var(--ink-red); }
+
+/* ==========================================================
+   黑五弹窗(2026-11-27 起一周,数据见 source/_data/blackfriday.json)
+   面板本身是磨砂玻璃;它是 body 的直接后代,祖先链上没有 filter / opacity,不会退化
+   ========================================================== */
+:root {
+  --bf-glass: rgba(22, 22, 26, .88);
+  --bf-glass-edge: rgba(255, 255, 255, .10);
+  --bf-row: rgba(255, 255, 255, .04);
+  --bf-row-edge: rgba(255, 255, 255, .07);
+  --bf-cut-bg: #ffd802;
+  --bf-cut-fg: #0d0d0f;
+  --bf-urgent: #ff6b6b;
+}
+[data-theme='light'] {
+  --bf-glass: rgba(252, 251, 247, .90);
+  --bf-glass-edge: rgba(255, 255, 255, .95);
+  --bf-row: rgba(255, 255, 255, .62);
+  --bf-row-edge: rgba(20, 20, 30, .08);
+  --bf-urgent: #c0262c;
+}
+.bf-root[hidden], .bf-overlay[hidden] { display: none !important; }
+html.bf-lock { overflow: hidden; }
+
+.bf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.bf-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fadeIn .2s ease;
+}
+[data-theme='light'] .bf-backdrop { background: rgba(40, 36, 20, .28); }
+
+.bf-panel {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: 86vh;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-ui, inherit);
+  color: var(--text-primary);
+  background: var(--bf-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid var(--bf-glass-edge);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    inset 0 -1px 0 rgba(255, 255, 255, .06),
+    0 24px 70px rgba(0, 0, 0, .45);
+  overflow: hidden;
+  animation: bfIn .28s cubic-bezier(.2, .9, .3, 1.15);
+}
+[data-theme='light'] .bf-panel {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, .5), 0 24px 60px rgba(70, 60, 30, .22);
+}
+/* 顶部黄黑警示条:与站点的工业风一致 */
+.bf-panel::before {
+  content: '';
+  flex: none;
+  height: 6px;
+  background: repeating-linear-gradient(135deg, var(--accent) 0 12px, #141416 12px 24px);
+}
+@keyframes bfIn {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.bf-head { position: relative; padding: 18px 56px 12px 22px; }
+.bf-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--accent-ink);
+}
+.bf-title { margin: 0; font-size: 1.375rem; font-weight: 800; letter-spacing: .02em; }
+.bf-sub { margin: 6px 0 0; font-size: .8125rem; color: var(--text-secondary); }
+.bf-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--bf-row-edge);
+  background: var(--bf-row);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.bf-close:hover, .bf-close:focus-visible { color: var(--text-primary); border-color: var(--accent); }
+
+.bf-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 8px; }
+.bf-group + .bf-group { margin-top: 10px; }
+.bf-group-title {
+  margin: 8px 6px;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--text-tertiary);
+}
+.bf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bf-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bf-row);
+  border: 1px solid var(--bf-row-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.bf-ico { margin-top: 2px; }
+.bf-main { min-width: 0; }
+.bf-main p { margin: 0; }
+.bf-name { font-size: .875rem; font-weight: 700; }
+.bf-main .bf-deal { margin-top: 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.bf-deal strong { font-size: 1.125rem; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.bf-was { font-size: .75rem; color: var(--text-tertiary); }
+.bf-main .bf-detail { margin-top: 4px; font-size: .78125rem; line-height: 1.6; color: var(--text-secondary); }
+.bf-main .bf-meta { margin-top: 6px; font-size: .75rem; color: var(--text-tertiary); }
+.bf-meta a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.bf-left { font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.bf-item.is-urgent .bf-left { color: var(--bf-urgent); }
+.bf-cut {
+  align-self: center;
+  min-width: 3.4em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  border: 1px solid var(--bf-row-edge);
+}
+.bf-cut.is-pct { background: var(--bf-cut-bg); color: var(--bf-cut-fg); border-color: transparent; }
+
+.bf-notes { margin: 12px 6px 4px; padding-left: 1.1em; font-size: .75rem; line-height: 1.65; color: var(--text-tertiary); }
+.bf-notes li + li { margin-top: 4px; }
+.bf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 14px 22px;
+  border-top: 1px solid var(--bf-row-edge);
+  font-size: .75rem;
+  color: var(--text-tertiary);
+}
+.bf-ok {
+  flex: none;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 800;
+  cursor: pointer;
+}
+.bf-ok:focus-visible, .bf-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* 收起后的入口胶囊:左下角,不和右下角的回到顶部打架 */
+.bf-pill {
+  position: fixed;
+  left: 24px;
+  bottom: 32px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bf-glass-edge);
+  background: var(--bf-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 24px rgba(0, 0, 0, .28);
+  color: var(--text-primary);
+  font-family: var(--font-ui, inherit);
+  font-size: .8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-theme='light'] .bf-pill { box-shadow: inset 0 1px 0 #fff, 0 8px 22px rgba(70, 60, 30, .16); }
+.bf-pill b { color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.bf-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: bfPulse 2s infinite; }
+@keyframes bfPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 216, 2, .6); }
+  70% { box-shadow: 0 0 0 8px rgba(255, 216, 2, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 216, 2, 0); }
+}
+html.cover-lock .bf-pill { display: none; }
+
+@media (max-width: 640px) {
+  .bf-overlay { align-items: flex-end; padding: 0; }
+  .bf-panel { width: 100%; max-height: 88vh; max-height: 88dvh; border-radius: 22px 22px 0 0; animation-name: bfUp; }
+  .bf-head { padding: 16px 56px 10px 16px; }
+  .bf-body { padding: 4px 10px 8px; }
+  .bf-item { grid-template-columns: auto 1fr; padding: 12px; }
+  .bf-cut { grid-column: 2; justify-self: start; }
+  .bf-foot { padding: 10px 12px calc(12px + var(--safe-b, 0px)) 16px; }
+  .bf-pill { left: 16px; bottom: calc(20px + var(--safe-b, 0px)); }
+}
+@keyframes bfUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .bf-panel, .bf-backdrop { animation: none; }
+  .bf-pill-dot { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bf-panel, .bf-pill { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root { --bf-glass: #17171a; }
+  [data-theme='light'] { --bf-glass: #fbfaf6; }
+}
+/* 暗色 / 雨夜:弹窗里的弱化字用亮一档的灰,玻璃底上要 ≥4.5:1 */
+:root:not([data-theme='light']) .bf-panel { --text-tertiary: #a0a0a8; --text-secondary: #c4c4ca; }

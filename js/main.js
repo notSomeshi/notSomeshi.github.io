@@ -373,6 +373,113 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ==========================================
+     5.5 黑五弹窗(数据:source/_data/blackfriday.json)
+     每条到 data-end 自动移除;全部过期或过了 hardEnd 就整块移除。
+     每位访客每天自动弹一次,之后从左下角胶囊再打开。弹窗在 <main> 外,PJAX 换页不受影响
+     ========================================== */
+  (function initBlackFriday() {
+    var root = document.getElementById('bfRoot');
+    if (!root) return;
+    var start = Date.parse(root.getAttribute('data-start'));
+    var hardEnd = Date.parse(root.getAttribute('data-hard-end'));
+    if (!(Date.now() >= start && Date.now() < hardEnd)) { root.remove(); return; }
+
+    var overlay = document.getElementById('bfOverlay');
+    var panel = overlay.querySelector('.bf-panel');
+    var pill = document.getElementById('bfPill');
+    var lastFocus = null;
+    var timer = null;
+    var seenKey = 'bv-' + (root.getAttribute('data-bf-id') || 'bf') + '-seen';
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
+    // 刷新剩余时间,移除过期条目;返回还剩几条
+    function refresh() {
+      var now = Date.now();
+      var live = 0;
+      root.querySelectorAll('.bf-item').forEach(function (li) {
+        var end = Date.parse(li.getAttribute('data-end'));
+        if (!(end > now)) { li.remove(); return; }
+        live++;
+        var ms = end - now;
+        var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+        var left = li.querySelector('[data-bf-left]');
+        if (left) left.textContent = d > 0 ? '还剩 ' + d + ' 天 ' + h + ' 小时' : (h > 0 ? '还剩 ' + h + ' 小时 ' + m + ' 分' : '还剩 ' + Math.max(m, 1) + ' 分钟');
+        li.classList.toggle('is-urgent', ms < 864e5);
+      });
+      root.querySelectorAll('[data-bf-group]').forEach(function (g) {
+        if (!g.querySelector('.bf-item')) g.remove();
+      });
+      if (!live || now >= hardEnd) { teardown(); return 0; }
+      var label = live + ' 项进行中';
+      var c1 = document.getElementById('bfCount'); if (c1) c1.textContent = label;
+      var c2 = document.getElementById('bfPillCount'); if (c2) c2.textContent = live;
+      return live;
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = panel.querySelectorAll('a[href], button:not([disabled])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+
+    function open() {
+      if (!refresh()) return;
+      lastFocus = document.activeElement;
+      overlay.hidden = false;
+      document.documentElement.classList.add('bf-lock');
+      document.addEventListener('keydown', onKey);
+      var btn = panel.querySelector('.bf-close');
+      if (btn) btn.focus({ preventScroll: true });
+      try { localStorage.setItem(seenKey, today()); } catch (e) {}
+    }
+
+    function close() {
+      if (overlay.hidden) return;
+      overlay.hidden = true;
+      document.documentElement.classList.remove('bf-lock');
+      document.removeEventListener('keydown', onKey);
+      if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+      else if (pill && document.contains(pill)) pill.focus({ preventScroll: true });
+    }
+
+    function teardown() {
+      close();
+      if (timer) clearInterval(timer);
+      root.remove();
+    }
+
+    root.addEventListener('click', function (e) {
+      if (e.target.closest('[data-bf-close]')) close();
+    });
+    pill.addEventListener('click', open);
+
+    if (!refresh()) return;
+    root.hidden = false;
+    timer = setInterval(refresh, 60000);
+
+    // 每天自动弹一次;首页封面(PRESS ANY KEY)还在时,等进站后再弹
+    var seen = null;
+    try { seen = localStorage.getItem(seenKey); } catch (e) {}
+    if (seen === today()) return;
+    var autoOpen = function () { setTimeout(open, 900); };
+    var html = document.documentElement;
+    if (html.classList.contains('cover-lock')) {
+      var mo = new MutationObserver(function () {
+        if (!html.classList.contains('cover-lock')) { mo.disconnect(); autoOpen(); }
+      });
+      mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+    } else {
+      autoOpen();
+    }
+  })();
+
+  /* ==========================================
      6. 每页初始化(首次载入与每次 PJAX 换页后都会执行)
      ========================================== */
   var pageObservers = [];
