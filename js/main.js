@@ -373,113 +373,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ==========================================
-     5.5 黑五弹窗(数据:source/_data/blackfriday.json)
-     每条到 data-end 自动移除;全部过期或过了 hardEnd 就整块移除。
-     每位访客每天自动弹一次,之后从左下角胶囊再打开。弹窗在 <main> 外,PJAX 换页不受影响
-     ========================================== */
-  (function initBlackFriday() {
-    var root = document.getElementById('bfRoot');
-    if (!root) return;
-    var start = Date.parse(root.getAttribute('data-start'));
-    var hardEnd = Date.parse(root.getAttribute('data-hard-end'));
-    if (!(Date.now() >= start && Date.now() < hardEnd)) { root.remove(); return; }
-
-    var overlay = document.getElementById('bfOverlay');
-    var panel = overlay.querySelector('.bf-panel');
-    var pill = document.getElementById('bfPill');
-    var lastFocus = null;
-    var timer = null;
-    var seenKey = 'bv-' + (root.getAttribute('data-bf-id') || 'bf') + '-seen';
-
-    function pad(n) { return n < 10 ? '0' + n : '' + n; }
-    function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-
-    // 刷新剩余时间,移除过期条目;返回还剩几条
-    function refresh() {
-      var now = Date.now();
-      var live = 0;
-      root.querySelectorAll('.bf-item').forEach(function (li) {
-        var end = Date.parse(li.getAttribute('data-end'));
-        if (!(end > now)) { li.remove(); return; }
-        live++;
-        var ms = end - now;
-        var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
-        var left = li.querySelector('[data-bf-left]');
-        if (left) left.textContent = d > 0 ? '还剩 ' + d + ' 天 ' + h + ' 小时' : (h > 0 ? '还剩 ' + h + ' 小时 ' + m + ' 分' : '还剩 ' + Math.max(m, 1) + ' 分钟');
-        li.classList.toggle('is-urgent', ms < 864e5);
-      });
-      root.querySelectorAll('[data-bf-group]').forEach(function (g) {
-        if (!g.querySelector('.bf-item')) g.remove();
-      });
-      if (!live || now >= hardEnd) { teardown(); return 0; }
-      var label = live + ' 项进行中';
-      var c1 = document.getElementById('bfCount'); if (c1) c1.textContent = label;
-      var c2 = document.getElementById('bfPillCount'); if (c2) c2.textContent = live;
-      return live;
-    }
-
-    function onKey(e) {
-      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (e.key !== 'Tab') return;
-      var f = panel.querySelectorAll('a[href], button:not([disabled])');
-      if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-
-    function open() {
-      if (!refresh()) return;
-      lastFocus = document.activeElement;
-      overlay.hidden = false;
-      document.documentElement.classList.add('bf-lock');
-      document.addEventListener('keydown', onKey);
-      var btn = panel.querySelector('.bf-close');
-      if (btn) btn.focus({ preventScroll: true });
-      try { localStorage.setItem(seenKey, today()); } catch (e) {}
-    }
-
-    function close() {
-      if (overlay.hidden) return;
-      overlay.hidden = true;
-      document.documentElement.classList.remove('bf-lock');
-      document.removeEventListener('keydown', onKey);
-      if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
-      else if (pill && document.contains(pill)) pill.focus({ preventScroll: true });
-    }
-
-    function teardown() {
-      close();
-      if (timer) clearInterval(timer);
-      root.remove();
-    }
-
-    root.addEventListener('click', function (e) {
-      if (e.target.closest('[data-bf-close]')) close();
-    });
-    pill.addEventListener('click', open);
-
-    if (!refresh()) return;
-    root.hidden = false;
-    timer = setInterval(refresh, 60000);
-
-    // 每天自动弹一次;首页封面(PRESS ANY KEY)还在时,等进站后再弹
-    var seen = null;
-    try { seen = localStorage.getItem(seenKey); } catch (e) {}
-    if (seen === today()) return;
-    var autoOpen = function () { setTimeout(open, 900); };
-    var html = document.documentElement;
-    if (html.classList.contains('cover-lock')) {
-      var mo = new MutationObserver(function () {
-        if (!html.classList.contains('cover-lock')) { mo.disconnect(); autoOpen(); }
-      });
-      mo.observe(html, { attributes: true, attributeFilter: ['class'] });
-    } else {
-      autoOpen();
-    }
-  })();
-
-  /* ==========================================
      6. 每页初始化(首次载入与每次 PJAX 换页后都会执行)
      ========================================== */
   var pageObservers = [];
@@ -1538,7 +1431,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var vals = DATA.models
           .map(function (m) { return rawScore(m, k); })
           .filter(function (v) { return v != null; });
-        range[k] = { min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) };
+        range[k] = { min: Math.min.apply(null, vals), max: Math.max.apply(null, vals),
+          dec: vals.some(function (v) { return v < 1000 && v % 1; }) ? 1 : 0 };
       });
 
       var rows = DATA.models.map(function (m) {
@@ -1548,15 +1442,18 @@ document.addEventListener('DOMContentLoaded', function () {
           if (v == null) { cells[k] = null; return; }
           var r = range[k];
           var norm = r.max > r.min ? (v - r.min) / (r.max - r.min) * 100 : 100;
-          cells[k] = { raw: v, norm: norm };
+          cells[k] = { raw: v.toFixed(r.dec), norm: norm };
           // 缺失项不计权重:按可用项重新归一
           wSum += state.weights[k];
           acc += norm * state.weights[k];
           covered++;
         });
+        // 至少两家测过才给综合分(这一维度只有一家时除外),否则单项高分会排到最前面
+        var ranked = wSum > 0 && covered >= Math.min(2, act.length);
         return {
           model: m, cells: cells,
-          composite: wSum > 0 ? acc / wSum : null,
+          partial: wSum > 0 ? acc / wSum : -1,
+          composite: ranked ? acc / wSum : null,
           coverage: covered, total: act.length
         };
       });
@@ -1569,16 +1466,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       rows.sort(function (a, b) {
-        if (state.sortBy === 'composite') return (b.composite || -1) - (a.composite || -1);
+        if (state.sortBy === 'composite') return (b.composite != null) - (a.composite != null) || b.partial - a.partial;
         var av = a.cells[state.sortBy], bv = b.cells[state.sortBy];
         return (bv ? bv.norm : -1) - (av ? av.norm : -1);
       });
 
       return { rows: rows, act: act };
-    }
-
-    function fmt(inst, v) {
-      return inst === 'arena' ? String(Math.round(v)) : v.toFixed(1);
     }
 
     /* 厂商徽章:本地化的官方 logo(见 /img/brands/),字母兜底 */
@@ -1596,9 +1489,7 @@ document.addEventListener('DOMContentLoaded', function () {
       'Meta': ['meta', 'M'],
       'Xiaomi': ['xiaomi', 'Mi'],
       'StepFun': ['stepfun', '阶'],
-      'NVIDIA': ['nvidia', 'NV'],
-      'Thinking Machines': ['tml', 'TM'],
-      'Reflection': ['reflection', 'R']
+      'Tencent': ['yuanbao', '元']
     };
 
     /* 厂商水印:品牌 logo 放大、调淡,压在模型名下面当背景(css/brands.css 的 .g-*)。
@@ -1664,17 +1555,22 @@ document.addEventListener('DOMContentLoaded', function () {
         '<th class="rk-col-cov">覆盖</th></tr>';
       headEl.innerHTML = h;
 
+      // 窄屏行变成两层小卡片(style.css 640px 段),胶囊圆角改成固定半径,列数交给 CSS 排
+      var narrow = window.matchMedia('(max-width: 640px)').matches;
+      var glass = narrow ? 'data-lg-shape="round" data-lg-radius="20"' : 'data-lg-shape="pill"';
+      bodyEl.style.setProperty('--n', act.length);
       bodyEl.innerHTML = res.rows.map(function (r, i) {
         var m = r.model;
         var cellsHtml = act.map(function (k) {
           var c = r.cells[k];
-          if (!c) return '<td class="rk-miss" title="该机构暂未收录此模型">—</td>';
-          return '<td><span class="rk-raw">' + fmt(k, c.raw) + '</span><span class="rk-norm">' + c.norm.toFixed(0) + '</span></td>';
+          var th = ' data-th="' + (colLabels[k] || [INSTS[k].short])[0] + '"';
+          if (!c) return '<td class="rk-miss"' + th + ' title="该机构暂未收录此模型">—</td>';
+          return '<td' + th + '><span class="rk-raw">' + c.raw + '</span><span class="rk-norm">' + c.norm.toFixed(0) + '</span></td>';
         }).join('');
         var comp = r.composite == null ? '—' : r.composite.toFixed(1);
         return '<tr data-id="' + m.id + '">' +
-          '<td class="rk-col-rank"><span class="rk-row-glass lg" data-lg-shape="pill" data-lg-chroma="0" data-lg-scale="30" data-lg-bevel="22" data-lg-blur="1.4" data-lg-heavy="1" aria-hidden="true"></span>' +
-            (i + 1 < 10 ? '0' + (i + 1) : i + 1) + '</td>' +
+          '<td class="rk-col-rank"><span class="rk-row-glass lg" ' + glass + ' data-lg-chroma="0" data-lg-scale="30" data-lg-bevel="22" data-lg-blur="1.4" data-lg-heavy="1" aria-hidden="true"></span>' +
+            (state.sortBy === 'composite' && r.composite == null ? '—' : i + 1 < 10 ? '0' + (i + 1) : i + 1) + '</td>' +
           '<td class="rk-col-model">' + ghostHtml(m.vendor) + '<span class="rk-mwrap"><span>' +
             '<a class="rk-model-link" href="' + m.url + '" target="_blank" rel="noopener">' + m.name + '</a>' +
             '<span class="rk-vendor">' + m.vendor + (m.open ? ' · <em class="rk-open">开源权重</em>' : '') + '</span>' +
@@ -1801,213 +1697,15 @@ document.addEventListener('DOMContentLoaded', function () {
         boards.forEach(function (b) {
           b.classList.toggle('is-active', b.dataset.board === tab.dataset.board);
         });
-        // 首次进入含可调表格的板块时,让分隔线脉冲几下,提示列宽可调
-        if (tab.dataset.board === 'pricing') pulseResizers('.rk-price-table');
-        if (tab.dataset.board === 'platform') pulseResizers('.rk-plat-table');
       });
     });
-
-    function pulseResizers(sel) {
-      var t = document.querySelector(sel);
-      if (!t) return;
-      var seen;
-      try { seen = localStorage.getItem('bv-resize-hint'); } catch (e) {}
-      if (seen) return;
-      t.classList.add('hint-pulse');
-      setTimeout(function () { t.classList.remove('hint-pulse'); }, 3000);
-      try { localStorage.setItem('bv-resize-hint', '1'); } catch (e) {}
-    }
-
-    /* --- 平台悬停解析卡(共享浮层,fixed 定位避免被滚动容器裁剪) --- */
-    var tipCard = document.getElementById('rkTipCard');
-    if (!tipCard) {
-      tipCard = document.createElement('div');
-      tipCard.id = 'rkTipCard';
-      tipCard.className = 'rk-tipcard';
-      tipCard.hidden = true;
-      document.body.appendChild(tipCard);
-    }
-
-    function showTip(plat) {
-      var html = plat.querySelector('.rk-tip-html');
-      if (!html) return;
-      tipCard.innerHTML = html.innerHTML;
-      tipCard.hidden = false;
-      var r = plat.getBoundingClientRect();
-      var cw = Math.min(340, window.innerWidth - 24);
-      tipCard.style.width = cw + 'px';
-      tipCard.style.left = Math.min(Math.max(12, r.left), window.innerWidth - cw - 12) + 'px';
-      var top = r.top - tipCard.offsetHeight - 10;
-      if (top < 64) top = r.bottom + 10; // 顶部放不下就放到下方
-      tipCard.style.top = top + 'px';
-      tipCard.getBoundingClientRect(); // 强制回流,确保过渡从初始态开始
-      tipCard.classList.add('is-visible');
-    }
-
-    function hideTip() {
-      tipCard.classList.remove('is-visible');
-      tipCard.hidden = true;
-    }
-
-    // 触屏设备没有 hover,必须支持点击切换,否则手机用户完全看不到解析
-    var canHover = window.matchMedia('(hover: hover)').matches;
-    var openPlat = null;
-
-    // 次要板块是按需注入的,所以绑定必须可重复调用:已绑过的用 dataset 标记跳过
-    function bindPlatTips(root) {
-      (root || document).querySelectorAll('.rk-plat').forEach(function (plat) {
-      if (plat.dataset.tipBound) return;
-      plat.dataset.tipBound = '1';
-      if (canHover) {
-        plat.addEventListener('mouseenter', function () { showTip(plat); });
-        plat.addEventListener('mouseleave', hideTip);
-      }
-      plat.addEventListener('focus', function () { showTip(plat); });
-      plat.addEventListener('blur', function () { if (openPlat !== plat) hideTip(); });
-
-      // 点击切换(触屏主路径;桌面点击也能钉住)
-      plat.addEventListener('click', function (e) {
-        // 点平台链接本身时放行跳转
-        if (e.target.closest('a')) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (openPlat === plat) {
-          openPlat = null;
-          hideTip();
-        } else {
-          openPlat = plat;
-          showTip(plat);
-        }
-      });
-      });
-    }
-    bindPlatTips(document);
-
-    // 点击其他地方关闭已钉住的解析卡
-    document.addEventListener('click', function () {
-      if (openPlat) { openPlat = null; hideTip(); }
-    });
-
-    /* --- Excel 式列宽拖拽(性价比表 + 平台对比表) --- */
-    function makeResizable(table) {
-      if (!table) return;
-      var cols = table.querySelectorAll('colgroup col');
-
-      function colW(col) {
-        return parseInt(col.style.width || col.getAttribute('width'), 10) || 150;
-      }
-
-      function syncWidth() {
-        var sum = 0;
-        cols.forEach(function (c) { sum += colW(c); });
-        table.style.width = sum + 'px';
-      }
-
-      table.querySelectorAll('thead th').forEach(function (th, i) {
-        var col = cols[i];
-        if (!col) return;
-        var grip = document.createElement('span');
-        grip.className = 'rk-resizer';
-        th.appendChild(grip);
-        grip.addEventListener('pointerdown', function (e) {
-          e.preventDefault();
-          var startX = e.clientX;
-          var startW = colW(col);
-          grip.classList.add('is-dragging');
-          try { grip.setPointerCapture(e.pointerId); } catch (err) {}
-          var move = function (ev) {
-            col.style.width = Math.max(90, startW + (ev.clientX - startX)) + 'px';
-            syncWidth();
-          };
-          var up = function () {
-            grip.classList.remove('is-dragging');
-            grip.removeEventListener('pointermove', move);
-            grip.removeEventListener('pointerup', up);
-            grip.removeEventListener('pointercancel', up);
-          };
-          grip.addEventListener('pointermove', move);
-          grip.addEventListener('pointerup', up);
-          grip.addEventListener('pointercancel', up);
-        });
-      });
-
-      syncWidth();
-    }
-
-    makeResizable(document.querySelector('.rk-price-table'));
-    makeResizable(document.querySelector('.rk-plat-table'));
-
-    /* 两张宽表:按住鼠标左右拖动,并在表格上方放一条与底部同步的滚动条(吸顶,长表滚到中间也看得到)。
-       触屏本来就能手指滑,只接管鼠标;链接、按钮、列宽拖把、悬停卡上的点击不拦 */
-    function dragScroll(table) {
-      var wrap = table && table.closest('.rk-table-wrap');
-      if (!wrap || wrap._drag) return;
-      wrap._drag = true;
-      wrap.classList.add('is-draggable');
-
-      var bar = document.createElement('div');
-      bar.className = 'rk-hbar';
-      bar.setAttribute('aria-hidden', 'true');
-      bar.innerHTML = '<div></div>';
-      wrap.parentNode.insertBefore(bar, wrap);
-      var syncing = false;
-      function size() {
-        bar.firstChild.style.width = wrap.scrollWidth + 'px';
-        bar.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
-      }
-      bar.addEventListener('scroll', function () {
-        if (syncing) { syncing = false; return; }
-        syncing = true; wrap.scrollLeft = bar.scrollLeft;
-      });
-      wrap.addEventListener('scroll', function () {
-        if (syncing) { syncing = false; return; }
-        syncing = true; bar.scrollLeft = wrap.scrollLeft;
-      });
-      if ('ResizeObserver' in window) {
-        var r = new ResizeObserver(size);
-        r.observe(wrap); r.observe(table);
-      }
-      size();
-
-      var down = null, moved = false;
-      wrap.addEventListener('pointerdown', function (e) {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        if (e.target.closest('a, button, input, select, textarea, summary, .rk-resizer, .rk-tipcard')) return;
-        down = { x: e.clientX, left: wrap.scrollLeft, id: e.pointerId };
-        moved = false;
-      });
-      wrap.addEventListener('pointermove', function (e) {
-        if (!down || e.pointerId !== down.id) return;
-        var dx = e.clientX - down.x;
-        if (!moved && Math.abs(dx) < 5) return;   // 小于 5px 当作点击/选字,不当拖动
-        if (!moved) { moved = true; wrap.classList.add('is-grabbing'); wrap.setPointerCapture(down.id); }
-        wrap.scrollLeft = down.left - dx;
-        e.preventDefault();
-      });
-      function up() {
-        if (!down) return;
-        if (moved) {
-          wrap.classList.remove('is-grabbing');
-          // 拖完松手时浏览器会补一个 click,别让它误触发单元格里的东西(只拦松手后 50ms 内的那一次)
-          wrap._noClickUntil = Date.now() + 50;
-        }
-        down = null;
-      }
-      wrap.addEventListener('click', function (ev) {
-        if (Date.now() < (wrap._noClickUntil || 0)) { ev.stopPropagation(); ev.preventDefault(); }
-      }, true);
-      wrap.addEventListener('pointerup', up);
-      wrap.addEventListener('pointercancel', up);
-    }
-    dragScroll(document.querySelector('.rk-price-table'));
-    dragScroll(document.querySelector('.rk-plat-table'));
 
     /* --- 两张平台表:品牌水印 ---
        与天梯同一套「背后灵」:平台名在左上,品牌 logo 放大调淡压在单元格右下;
        有水印的行把名字前那枚小徽章藏掉(.has-ghost),两者不同时出现。
        必须赶在币种开关之前注入:币种切换会把单元格 innerHTML 重写回首次缓存的版本,
        晚于缓存插进去的节点,第一次切换就会消失 */
-    document.querySelectorAll('.rk-price-table td.rk-pt-plat, .rk-plat-table td.rk-pt-plat').forEach(function (td) {
+    document.querySelectorAll('.rk-sheet td.rk-pt-plat').forEach(function (td) {
       var ico = td.querySelector('.rk-ico');
       if (!ico || td.querySelector('.rk-ghost')) return;
       var m = ico.className.match(/\bb-([a-z0-9]+)/);
@@ -2017,41 +1715,16 @@ document.addEventListener('DOMContentLoaded', function () {
       td.classList.add('has-ghost');
     });
 
-    /* --- 性价比表:逐行展开说明 ---
-       平台只会越来越多,每行又带着几条补充说明,全摊开表格会长得没法看。
-       精简模式下这些说明(.rk-pt-note)与次要条目(.rk-minor、档位括注)默认收起,读者按需逐行展开;
-       「详细」模式仍然全部展开。按钮由 JS 注入,以后新增平台自动就有,不用记得补。 */
-    function syncMore(tr) {
-      var btn = tr && tr.querySelector('.rk-pt-more');
-      if (!btn) return;
-      var open = tr.classList.contains('is-open');
-      var n = tr.querySelectorAll('.rk-pt-note').length;
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? '收起' : (n ? '展开 ' + n + ' 条说明' : '展开详情');
-    }
-
-    (function setupRowExpand() {
-      var table = document.querySelector('.rk-price-table');
-      if (!table) return;
-      table.querySelectorAll('tbody tr').forEach(function (tr) {
-        var cell = tr.querySelector('.rk-pt-plat');
-        if (!cell || !tr.querySelector('.rk-pt-note, .rk-minor, .rk-plan em')) return;
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'rk-pt-more';
-        cell.appendChild(btn);
-        syncMore(tr);
-      });
-      // 用委托,不把监听挂在按钮上:币种切换会重写单元格 innerHTML,按钮随之换成没有监听的新节点
-      // (踩过:凡是平台悬停卡里写了 $ 的行,切一次币种按钮就失灵,线上 6 行点了没反应)
+    /* --- 逐行展开说明:说明是紧跟在后面的整行(.rk-more-row),「详细」模式下全部摊开 --- */
+    document.querySelectorAll('.rk-sheet').forEach(function (table) {
       table.addEventListener('click', function (e) {
         var btn = e.target.closest('.rk-pt-more');
         if (!btn) return;
-        var tr = btn.closest('tr');
-        tr.classList.toggle('is-open');
-        syncMore(tr);
+        var open = btn.closest('tr').classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? '收起' : '说明 ' + btn.dataset.n + ' 条';
       });
-    })();
+    });
 
     /* --- 显示密度开关:精简(默认)/ 详细 --- */
     var densityBox = document.getElementById('rkDensity');
@@ -2084,7 +1757,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (curBox) {
       var curBtns = curBox.querySelectorAll('.rk-cur-btn');
       // 只在确定含价格的容器里替换,避免误伤正文里的其它 $ 字样
-      var PRICE_SEL = '.rk-pt-plans, .rk-price-table td, .rkc-cost, .rkc-eff, .rkc-task, .rk-deal, .rk-plat-table td, .rk-expiry-detail';
+      var PRICE_SEL = '.rk-sheet td, .rkc-task, .rkc-stat, .rkc-reading, .rk-expiry-detail';
 
       // 只返回数字部分,前缀由调用方拼——区间价 "$25–30" 要拼成 "≈¥169–202" 而不是两个 ≈
       function cnyNum(usd) {
@@ -2126,7 +1799,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return isNaN(v) ? m : cny(v);
           });
           el.innerHTML = html;
-          if (el.querySelector('.rk-pt-more')) syncMore(el.closest('tr'));
         });
       }
 

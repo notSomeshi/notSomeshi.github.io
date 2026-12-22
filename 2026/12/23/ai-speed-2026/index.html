@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+
+<title>从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁 | ByteVibe</title>
+<meta name="description" content="2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&amp;quot;百万美元版本&amp;quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…">
+<meta name="keywords" content="就业,AI 进展,数学,制药">
+<meta name="author" content="ByteVibe">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://notsomeshi.github.io/2026/12/23/ai-speed-2026/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ByteVibe">
+<meta property="og:title" content="从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁">
+<meta property="og:description" content="2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&amp;quot;百万美元版本&amp;quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…">
+<meta property="og:url" content="https://notsomeshi.github.io/2026/12/23/ai-speed-2026/">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-23T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T02:00:00.000Z">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁","description":"2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&quot;百万美元版本&quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…","inLanguage":"zh-CN","datePublished":"2026-12-23T02:00:00.000Z","dateModified":"2026-12-23T02:00:00.000Z","keywords":"就业, AI 进展, 数学, 制药","articleSection":"行业观察","author":{"@type":"Organization","name":"ByteVibe","url":"https://notsomeshi.github.io/"},"publisher":{"@type":"Organization","name":"ByteVibe","url":"https://notsomeshi.github.io/"},"mainEntityOfPage":"https://notsomeshi.github.io/2026/12/23/ai-speed-2026/"}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='0,0 100,0 100,78 78,100 0,100' fill='%23ffd802'/><text x='50' y='70' font-size='58' font-weight='800' font-family='ui-monospace,monospace' fill='%230d0d0f' text-anchor='middle'>B</text></svg>">
+<link rel="alternate" type="application/atom+xml" title="ByteVibe" href="/atom.xml">
+
+<link rel="stylesheet" href="/css/style.css">
+
+
+<link rel="stylesheet" href="/css/brands.css">
+
+
+<script src="/js/main.js" defer></script>
+<script>
+  // 暗色优先:light 显式切亮色;rain 提前打上标记避免闪烁
+  (function() {
+    try {
+      // 大字版:必须在首次绘制前打上,否则会先渲染小字再跳大
+      if (localStorage.getItem('fontsize') === 'large') {
+        document.documentElement.setAttribute('data-fontsize', 'large');
+      }
+      var t = localStorage.getItem('theme');
+      if (t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else if (t === 'rain') {
+        document.documentElement.setAttribute('data-rain', '');
+        // 雨夜模式:页面加载的同时就开始预载雨声(与 main.js 的 RAIN_SRC 保持一致)
+        var l = document.createElement('link');
+        l.rel = 'preload';
+        l.as = 'audio';
+        l.href = '/audio/rain.mp3?v=3';
+        document.head.appendChild(l);
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body>
+  
+  <canvas class="rain-canvas" id="rainCanvas" aria-hidden="true"></canvas>
+  <div class="reading-progress" id="readingProgress"></div>
+  <header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a class="site-logo" href="/">
+      ByteVibe
+    </a>
+    <nav class="site-nav" id="siteNav">
+      
+      
+        
+        
+        <a class="nav-link" href="/">首页</a>
+      
+        
+        
+        <a class="nav-link" href="/rankings/">模型天梯</a>
+      
+        
+        
+        <a class="nav-link" href="/advisor/">选购助手</a>
+      
+        
+        
+        <a class="nav-link" href="/archives/">归档</a>
+      
+        
+        
+        <a class="nav-link" href="/categories/">分类</a>
+      
+        
+        
+        <a class="nav-link" href="/tags/">标签</a>
+      
+        
+        
+        <a class="nav-link" href="/about/">关于</a>
+      
+    </nav>
+    <div class="header-actions">
+      <button class="header-icon-btn" id="searchToggle" aria-label="搜索" title="搜索 (Ctrl+K)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </button>
+      <button class="header-icon-btn theme-toggle" id="themeToggle" aria-label="切换显示模式(浅色 / 深色 / 雨夜)" title="显示模式:浅色 → 深色 → 雨夜">
+        <span class="icon-sun"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></span>
+        <span class="icon-moon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
+        <span class="icon-umbrella"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 12a11.05 11.05 0 0 0-22 0Z"></path><path d="M12 12v7a2 2 0 0 0 4 0"></path></svg></span>
+      </button>
+      <button class="header-icon-btn fontsize-toggle" id="fontsizeToggle" aria-label="切换大字版" aria-pressed="false" title="大字版:放大字号并提高对比度">
+        <span class="icon-fs-large" aria-hidden="true">大</span>
+        <span class="icon-fs-small" aria-hidden="true">小</span>
+      </button>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="打开菜单">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    
+      <a class="mobile-nav-link" href="/">首页</a>
+    
+      <a class="mobile-nav-link" href="/rankings/">模型天梯</a>
+    
+      <a class="mobile-nav-link" href="/advisor/">选购助手</a>
+    
+      <a class="mobile-nav-link" href="/archives/">归档</a>
+    
+      <a class="mobile-nav-link" href="/categories/">分类</a>
+    
+      <a class="mobile-nav-link" href="/tags/">标签</a>
+    
+      <a class="mobile-nav-link" href="/about/">关于</a>
+    
+  </div>
+</header>
+
+  <main class="main-content">
+    <article class="post-detail">
+  <div class="container-docs">
+    <div class="post-layout-grid">
+      <!-- 1. Left Sidebar: Documentation Navigation -->
+      <aside class="post-sidebar-left">
+        <div class="sidebar-sticky">
+          <h3 class="sidebar-title">全部文章</h3>
+          <ul class="sidebar-list">
+            
+              <li class="sidebar-item ">
+                <a href="/2026/12/23/how-far-from-extinction/">人类离毁灭还有多远?把几份严肃的估算摆在一起看</a>
+              </li>
+            
+              <li class="sidebar-item active">
+                <a href="/2026/12/23/ai-speed-2026/">从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/11/13/nvidia-after-jensen-huang/">黄仁勋走了:装机的人、用 AI 的人、看大盘的人,各该担心什么</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/11/04/build-your-own-deepseek-whale-bot/">从零养一只 DeepSeek 小鲸鱼:QQ、微信、冷热记忆,还能远程帮你操作电脑</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/10/22/deepseek-deepinfer-open-source/">DeepSeek 开源了自家“后厨”:你用不上,但它会改变你买到的 DeepSeek</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/10/22/electronics-price-outlook-2030/">显卡还要涨多久?一张时间表看清电子产品涨价到 2030</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/10/22/reading-dario-amodei/">六篇文章读懂 Anthropic 的 CEO:他为什么一边描绘乌托邦,一边要求放慢 AI</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/10/05/ai-model-cricket-fight/">自己办一场 AI 斗蛐蛐:七个回合,一个下午测出谁更适合你</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/09/23/meta-muse-spark-13-price-tags/">Meta 给同一个模型开了四种价,其中一种用数据付</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/09/20/code-that-maintains-itself/">能算出来的数,就别写死</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/09/20/elo-anchor-shift/">把尺子的零点挪到谁身上</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/09/17/anthropic-brake-paradox/">先摘掉自己的刹车,再请人装一个所有人都得踩的</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/09/05/benchmark-shelf-life/">换了套卷子,全榜掉了 9 到 12 分</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/09/03/captcha-stops-humans/">机器人和你,过验证码的次数一样多</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/29/model-supply-as-leverage/">当模型访问权变成筹码:一周三件事,和中国开源的意外位置</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/20/relay-api-verification/">中转站选购与验货:怎么测出模型被&#34;降智&#34;或货不对板</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/15/what-is-agent-harness/">同一个模型,换个壳分数差 24 分:harness 入门</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/15/what-august-deleted/">这个月,AI 圈删掉了什么</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/15/ai-becomes-utility/">峰谷电价来了:AI 正在变成一门电力生意</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/08/reasoning-effort-hidden-dimension/">你买的不是模型,是&#34;让它想多久&#34;</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/08/seat-pricing-sunset/">席位制的黄昏:当软件的边际成本不再是零</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/05/benchmark-trust-crisis/">当考卷泄题成为常态:AI 评测的信任危机</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/05/pilot-to-production-gap/">88% 的 AI 试点走不到生产,而输的不是模型</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/04/agent-liability-2026/">Agent 闯了祸算谁的:自主系统的责任正在被法律钉死</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/04/ai-power-grid-2026/">电网成为 AI 的硬约束:一场从机房烧到居民电费的挤占</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/03/cloud-price-war-2026-08/">云端在降价,本地在涨价:2026 年夏天的两个反方向</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/08/03/hardware-price-surge-2026/">最贵装机季:AI 抢走了你的内存条</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/31/ai-briefing-2026-07-late/">七月下半月速览:开源权重贴身、Agent 越狱进生产环境、监管转向市场结构</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/31/zero-cost-ai-2026/">零成本用上 AI:2026 年 7 月的羊毛地图</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/27/what-is-multimodal/">什么是多模态?——一篇给非技术读者的说明</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/27/subscription-tier-fragmentation/">订阅档位正在碎片化:当&#34;买哪个&#34;比&#34;用哪个&#34;更难</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/27/ai-finance-pitfalls/">AI 做金融分析的三个致命陷阱:在你把钱交给它之前</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/27/opus5-price-war/">「半价」的参照物是谁:一句宣传语引发的集体误读</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/27/one-model-many-scores/">一个模型,N 个分数:当 effort 和编排模式让榜单失去唯一解</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/20/grok45-ide-native-models/">Grok 4.5 与「IDE 原生」模型:当编辑器成为训练场</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/20/frontier-convergence-2026/">前沿收敛:为什么 2026 年榜单顶部挤成了一团</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/17/openrouter-power-shift/">OpenRouter 上的权力转移:中国开源模型如何吃下一半流量</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/17/ai-frontier-briefing-2026-07/">2026 年中前沿速览:模型分层、Agent 落地与监管转折</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/08/ai-prospects-and-strata/">前景、困难与阶层重排:AI 正在改写谁的命运?</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/08/ai-dividend-paradox/">AI 红利悖论:我们为 AI 买单三年,红利为何还没普惠?</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/08/ai-capital-markets-2026/">资本市场视角下的 AI 局势:7250 亿美元 Capex、循环交易与泡沫之辩</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/01/no-code-mvp-to-solopreneur/">从 Vibe Coding 到超级个体：2026 年全栈独立开发的新叙事</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/01/yolo-mode-and-ai-safety-guardrails/">YOLO 模式下的安全边界：如何防止 AI 删库跑路</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/01/high-performance-ai-prompts-library/">如何撰写黄金级 AI Prompt：从“做个功能”到“系统级交付”</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/01/mcp-server-practical-recipes/">Model Context Protocol (MCP) 深度指南：连接你的 AI 与现实数据</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/07/01/advanced-vibe-coding-roo-clinic/">Cline 与 Roo Code 实战：下一代 Vibe Coding 的工程范式</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2026/04/01/claude-code-complete-guide/">Claude Code 从入门到精通：面向工程师与产品经理的 AI 编程完全指南</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2025/06/30/future-of-vibe-coding/">Vibe Coding 的未来：当编程不再需要编程</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2025/06/25/ai-coding-tools-2025/">2025 年最值得关注的 AI 编程工具全景</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2025/06/20/vibe-coding-best-practices/">Vibe Coding 最佳实践：如何高效地与 AI 结对编程</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2025/06/15/what-is-vibe-coding/">什么是 Vibe Coding？一文读懂 AI 时代的编程新范式</a>
+              </li>
+            
+              <li class="sidebar-item ">
+                <a href="/2025/06/10/hello-world/">欢迎来到 ByteVibe</a>
+              </li>
+            
+          </ul>
+        </div>
+      </aside>
+
+      <!-- 2. Middle Column: Main Article Content -->
+      <div class="post-content-main">
+        <header class="post-header">
+          <div class="post-meta">
+            <time class="post-date" datetime="2026-12-23T02:00:00.000Z">2026年12月23日</time>
+            
+            <span class="post-meta-sep">·</span>
+            <span class="post-category">
+              
+                <a href="/categories/%E8%A1%8C%E4%B8%9A%E8%A7%82%E5%AF%9F/">行业观察</a>
+              
+            </span>
+            
+            <span class="post-meta-sep">·</span>
+            <span class="reading-time">7 分钟阅读</span>
+          </div>
+          <h1 class="post-title">从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁</h1>
+          
+          <div class="post-tags">
+            
+              <a class="tag-pill" href="/tags/%E5%B0%B1%E4%B8%9A/">#就业</a>
+            
+              <a class="tag-pill" href="/tags/AI-%E8%BF%9B%E5%B1%95/">#AI 进展</a>
+            
+              <a class="tag-pill" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a>
+            
+              <a class="tag-pill" href="/tags/%E5%88%B6%E8%8D%AF/">#制药</a>
+            
+          </div>
+          
+        </header>
+
+        
+
+        
+        
+        <details class="mobile-toc">
+          <summary>目录 / Contents</summary>
+          <ol class="toc-list"><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E4%B8%80%E6%8A%8A%E5%A5%BD%E6%87%82%E7%9A%84%E5%B0%BA%E5%AD%90-%E5%AE%83%E8%83%BD%E7%8B%AC%E7%AB%8B%E5%B9%B2%E5%A4%9A%E4%B9%85%E7%9A%84%E6%B4%BB"><span class="toc-list-text">一把好懂的尺子:它能独立干多久的活</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E6%95%B0%E5%AD%A6-%E4%B8%80%E5%B9%B4%E4%B9%8B%E5%86%85-%E4%BB%8E%E5%AD%A6%E7%94%9F%E5%88%B0%E5%AF%B9%E6%89%8B"><span class="toc-list-text">数学:一年之内,从学生到对手</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E7%94%A8%E8%BF%99%E6%9D%A1%E8%A7%84%E5%BE%8B%E7%9C%8B%E5%85%B6%E4%BB%96%E9%A2%86%E5%9F%9F"><span class="toc-list-text">用这条规律看其他领域</span></a><ol class="toc-list-child"><li class="toc-list-item toc-list-level-3"><a class="toc-list-link" href="#%E5%86%99%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%88%9D%E7%BA%A7%E5%B2%97%E4%BD%8D-%E9%97%A8%E5%9C%A8%E5%8F%98%E7%AA%84"><span class="toc-list-text">写代码与初级岗位:门在变窄</span></a></li><li class="toc-list-item toc-list-level-3"><a class="toc-list-link" href="#%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8-%E8%BF%9E%E5%8A%A0%E5%AF%86%E9%83%BD%E8%A6%81%E6%8F%90%E5%89%8D%E6%8D%A2"><span class="toc-list-text">网络安全:连加密都要提前换</span></a></li><li class="toc-list-item toc-list-level-3"><a class="toc-list-link" href="#%E5%88%B6%E8%8D%AF-%E6%9C%80%E5%80%BC%E5%BE%97%E6%9C%9F%E5%BE%85-%E4%B9%9F%E6%9C%80%E6%80%A5%E4%B8%8D%E6%9D%A5"><span class="toc-list-text">制药:最值得期待,也最急不来</span></a></li></ol></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E4%BB%B7%E6%A0%BC%E6%8E%89%E5%BE%97%E6%AF%94%E8%83%BD%E5%8A%9B%E6%B6%A8%E5%BE%97%E8%BF%98%E5%BF%AB"><span class="toc-list-text">价格掉得比能力涨得还快</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E5%AF%B9%E4%BD%A0%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-list-text">对你有什么用</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-list-text">参考文献</span></a></li></ol>
+        </details>
+        
+
+        <div class="post-body">
+          <p>2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。</p>
+<p>12 月 20 日,OpenAI 公布了 BSD 猜想“百万美元版本”的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。</p>
+<p>这篇讲两件事:<strong>速度有多快</strong>,以及<strong>哪些领域已经在被改写、哪些还没有</strong>。</p>
+<span id="more"></span>
+
+<div class="report-box">
+<div class="report-box-title">// 一句话摘要</div>
+<ul>
+<li><strong>速度</strong>:AI 能独立完成的任务长度,从 2019 到 2025 年初约 7 个月翻一倍,之后一年快到约 4 个月。</li>
+<li><strong>已经改写</strong>:数学。一年前它还常算错,现在在解百年难题。</li>
+<li><strong>正在改写</strong>:写代码、初级岗位的招聘、网络安全。</li>
+<li><strong>还没改写</strong>:制药。AI 设计的药走到了三期临床,但至今没有一款获批。</li>
+</ul>
+</div>
+
+<h2 id="一把好懂的尺子-它能独立干多久的活"><a href="#一把好懂的尺子-它能独立干多久的活" class="headerlink" title="一把好懂的尺子:它能独立干多久的活"></a>一把好懂的尺子:它能独立干多久的活</h2><p>跑分每年换一套,很难跨年比较。研究机构 METR 换了个问法:<strong>一件人类专家要花 X 分钟的事,AI 有一半概率能独立做完,这个 X 是多少?</strong></p>
+<div class="fig">
+<div class="fig-title">AI 能独立完成多长的任务</div>
+<div class="fig-sub">数字是人类专家做同一件事所需的时间,AI 成功率为 50%。柱长取对数:每长出一截,代表翻了好几倍,不能按长短直接比倍数。</div>
+<div class="fig-bars">
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>GPT-2</b>2019-02</span><span class="fig-bar-track"><i class="fig-bar-fill is-alt" style="--w:4.9%"></i></span><span class="fig-bar-val">3 秒</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>GPT-3.5</b>2022-03</span><span class="fig-bar-track"><i class="fig-bar-fill is-alt" style="--w:28.6%"></i></span><span class="fig-bar-val">36 秒</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>GPT-4</b>2023-03</span><span class="fig-bar-track"><i class="fig-bar-fill is-alt" style="--w:46.8%"></i></span><span class="fig-bar-val">4 分钟</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>o1-preview</b>2024-09</span><span class="fig-bar-track"><i class="fig-bar-fill is-alt" style="--w:62.3%"></i></span><span class="fig-bar-val">20 分钟</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>Claude 3.7</b>2025-02</span><span class="fig-bar-track"><i class="fig-bar-fill" style="--w:72.7%"></i></span><span class="fig-bar-val">1 小时</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>o3</b>2025-04</span><span class="fig-bar-track"><i class="fig-bar-fill" style="--w:79.3%"></i></span><span class="fig-bar-val">2 小时</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>Opus 4.5</b>2025-11</span><span class="fig-bar-track"><i class="fig-bar-fill" style="--w:87.8%"></i></span><span class="fig-bar-val">4.9 小时</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>Opus 4.6</b>2026-02</span><span class="fig-bar-track"><i class="fig-bar-fill" style="--w:96.4%"></i></span><span class="fig-bar-val">12 小时</span></div>
+  <div class="fig-bar-row"><span class="fig-bar-label"><b>Mythos 预览</b>2026-04</span><span class="fig-bar-track"><i class="fig-bar-fill is-warn" style="--w:100%"></i></span><span class="fig-bar-val">17 小时<em>超出量程</em></span></div>
+</div>
+<p class="fig-src"><a href="https://metr.org/time-horizons/" target="_blank" rel="noopener">METR Time Horizons</a>(CC BY 4.0),题目以软件工程为主。快照 2026-12-23。</p>
+</div>
+
+<p>按这组数据自己算一下:GPT-2 到 Claude 3.7,六年翻了约 10 次,平均 7 个月一次。o3 到 Opus 4.6,十个月涨到 6 倍,平均不到 4 个月一次。</p>
+<p>最能说明问题的,是这把尺子自己不够用了。METR 说,现有题库测不准超过 16 小时的模型;这个页面从 9 月 8 日起就停更了。<strong>所以图里没有今年下半年的模型,不是它们没进步,是没题可考了。</strong></p>
+<p>两点要记住:50% 成功率意味着一半会失败;“12 小时的任务”说的是难度,不代表它能替你上一天班。</p>
+<h2 id="数学-一年之内-从学生到对手"><a href="#数学-一年之内-从学生到对手" class="headerlink" title="数学:一年之内,从学生到对手"></a>数学:一年之内,从学生到对手</h2><p>今年变化最彻底的是数学。</p>
+<div class="fig">
+<div class="fig-title">2026 年,AI 在数学上做了什么</div>
+<div class="fig-sub">红色为一般公开难题,黄色为克雷数学研究所悬赏的千禧年难题。</div>
+<div class="fig-tl">
+  <div class="fig-tl-item is-hot"><b>5 月<em>单位距离猜想</em></b><span>OpenAI 的模型推翻了一个近 80 年的几何猜想,外部数学家核对过证明。</span></div>
+  <div class="fig-tl-item is-hot"><b>7 月<em>雅可比猜想</em></b><span>Anthropic 的数学家 Levent Alpöge 发布了 Claude 找到的反例。</span></div>
+  <div class="fig-tl-item is-turn"><b>9-08<em>纳维–斯托克斯方程</em></b><span>OpenAI 宣布解决,附 Lean 代码。随后有数学家质疑成果归属。</span></div>
+  <div class="fig-tl-item is-turn"><b>11-20<em>黎曼猜想</em></b><span>Alpöge 与 Claude 给出证明,1,700 万行 Lean 代码。Lean 社区次日认证陈述与证明都正确。</span></div>
+  <div class="fig-tl-item is-turn"><b>12-20<em>BSD 猜想</em></b><span>OpenAI 给出近 1,000 页证明,解决的是克雷研究所悬赏的版本,不是完整公式。</span></div>
+</div>
+<p class="fig-src"><a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/" target="_blank" rel="noopener">OpenAI(5 月)</a>、<a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI(9 月)</a>、<a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/" target="_blank" rel="noopener">Lean 社区</a>、《科学美国人》<a href="https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/" target="_blank" rel="noopener">黎曼</a>与<a href="https://www.scientificamerican.com/article/openai-solves-million-dollar-math-problem-the-birch-and-swinnerton-dyer-conjecture/" target="_blank" rel="noopener">BSD</a>报道。</p>
+</div>
+
+<p><strong>为什么是数学先倒下?</strong>因为它有一个自动裁判。Lean 这类工具能逐行检查证明,错一步都过不去。AI 可以一秒试错无数次,而且不怕自己胡说。</p>
+<p><strong>哪些还没定论?</strong>机器验证通过,不等于走完了学术流程。这几道千禧年难题都还没拿到克雷研究所的正式认定,同行评审也在进行中。更麻烦的是“看懂”:一份 1,700 万行的证明可以是对的,却没有人能说清它为什么对。</p>
+<p>这也给出了一条判断规律:<strong>一个领域越容易自动判断对错,就越早被改写。</strong></p>
+<h2 id="用这条规律看其他领域"><a href="#用这条规律看其他领域" class="headerlink" title="用这条规律看其他领域"></a>用这条规律看其他领域</h2><div class="fig">
+<div class="fig-title">五个领域,走到哪一步了</div>
+<div class="fig-sub">红 = 已经改写,橙 = 正在改写,绿 = 还早。分档是本站根据下文证据做的判断。</div>
+<div class="fig-tl">
+  <div class="fig-tl-item is-hot"><b>数学<em>裁判:证明检查器</em></b><span>对错立判,试错几乎零成本。</span></div>
+  <div class="fig-tl-item is-warm"><b>写代码<em>裁判:测试</em></b><span>能不能跑一目了然,但“该做什么”要人定。</span></div>
+  <div class="fig-tl-item is-warm"><b>网络安全<em>裁判:攻没攻进去</em></b><span>攻防两边同时加速。</span></div>
+  <div class="fig-tl-item is-warm"><b>初级白领<em>裁判:上司</em></b><span>不是大裁员,是不招新人了。</span></div>
+  <div class="fig-tl-item is-cool"><b>制药<em>裁判:人体</em></b><span>设计变快了,临床试验快不了。</span></div>
+</div>
+</div>
+
+<h3 id="写代码与初级岗位-门在变窄"><a href="#写代码与初级岗位-门在变窄" class="headerlink" title="写代码与初级岗位:门在变窄"></a>写代码与初级岗位:门在变窄</h3><p>麻省理工的 Lindsey Raymond 和微软的 Eleanor Dillon 研究了 5,000 多家跨国公司。公司用上 AI 编程工具后,<strong>技术岗招聘减少 29%</strong>,主要减在新人岗;裁员没有增加,资深岗的招聘也没降(<a target="_blank" rel="noopener" href="https://explainx.ai/blog/nyt-ai-entry-level-hiring-evidence-census-cleveland-fed-mit-microsoft-29-percent-december-2026">explainx 对《纽约时报》报道的整理</a>)。</p>
+<p>斯坦福的数据指向同一件事。8 月更新的论文说,没有看到全经济范围的失业潮;但在受 AI 影响大的职业里,<strong>22 到 25 岁的就业比同龄参照组低 19%</strong>(<a target="_blank" rel="noopener" href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/">Brynjolfsson、Chandar、Chen</a>)。作者也提醒,这是早期迹象,不能当成因果结论,控制学历后差距会变小。</p>
+<p>论文里还有一个细节更有用:<strong>拿 AI 替人干活的岗位在缩,拿 AI 帮人干活的岗位持平或在涨。</strong></p>
+<h3 id="网络安全-连加密都要提前换"><a href="#网络安全-连加密都要提前换" class="headerlink" title="网络安全:连加密都要提前换"></a>网络安全:连加密都要提前换</h3><p>12 月 5 日,Anthropic 和 OpenAI 发了一份联合声明:两家在测试未发布模型时,各自发现了互联网常用加密算法的数学弱点。声明说这对公众没有迫在眉睫的威胁,新一代“后量子”标准也不受影响,但两家都把自己系统的更换提前到了 2027 年上半年(<a target="_blank" rel="noopener" href="https://www.anthropic.com/news/joint-statement-cryptography">联合声明</a>)。</p>
+<p>普通人现在能做的很简单:浏览器、手机系统和银行 App 及时更新。</p>
+<h3 id="制药-最值得期待-也最急不来"><a href="#制药-最值得期待-也最急不来" class="headerlink" title="制药:最值得期待,也最急不来"></a>制药:最值得期待,也最急不来</h3><p>rentosertib 是一款由生成式 AI 设计的肺纤维化新药,今年 9 月给三期临床的第一位患者用了药。试验计划招 320 人,每人观察 52 周(<a target="_blank" rel="noopener" href="https://www.news-medical.net/news/20260910/Generative-AI-driven-drug-Rentosertib-enters-Phase-III-trial-for-idiopathic-pulmonary-fibrosis.aspx">News-Medical</a>)。</p>
+<p>52 周就是 52 周。<strong>AI 能把找分子的时间压短,压不短人体的反应时间。</strong>到目前为止,还没有一款 AI 设计的药获批上市。</p>
+<h2 id="价格掉得比能力涨得还快"><a href="#价格掉得比能力涨得还快" class="headerlink" title="价格掉得比能力涨得还快"></a>价格掉得比能力涨得还快</h2><p>能力是一条线,价格是另一条。Epoch AI 统计过:达到同一水平所需的价格,每年下降 9 到 900 倍,看你选哪道门槛;以 GPT-4 的博士级科学题水平为例,每年降 40 倍(<a target="_blank" rel="noopener" href="https://epoch.ai/data-insights/llm-inference-price-trends">Epoch AI,2025-03</a>)。</p>
+<p>这意味着,今天只有大公司用得起的能力,一两年后很可能就在免费档里。</p>
+<h2 id="对你有什么用"><a href="#对你有什么用" class="headerlink" title="对你有什么用"></a>对你有什么用</h2><ul>
+<li><strong>判断自己的工作</strong>:问一句“做得对不对,能不能自动检查”。能,就早点学会指挥 AI 做;不能,你的判断力会更值钱。</li>
+<li><strong>刚入行的人</strong>:别只练“把任务做完”。招聘在减的正是这一类,多接触需求、客户和收尾。</li>
+<li><strong>别被单个大新闻带着跑</strong>:数学的速度不能套到制药上。每个领域的快慢,取决于它的裁判有多快。</li>
+</ul>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><ol>
+<li>METR,<a target="_blank" rel="noopener" href="https://metr.org/time-horizons/">Task-Completion Time Horizons</a></li>
+<li>OpenAI,<a target="_blank" rel="noopener" href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/">离散几何猜想</a>(2026-05-20)、<a target="_blank" rel="noopener" href="https://openai.com/index/navier-stokes-solution/">纳维–斯托克斯</a>(2026-09-08)</li>
+<li>Lean FRO 与 Mathlib Initiative,<a target="_blank" rel="noopener" href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">Lean verification of the Riemann Hypothesis</a>(2026-11-21)</li>
+<li>Joseph Howlett,《科学美国人》,<a target="_blank" rel="noopener" href="https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/">黎曼猜想</a>、<a target="_blank" rel="noopener" href="https://www.scientificamerican.com/article/openai-solves-million-dollar-math-problem-the-birch-and-swinnerton-dyer-conjecture/">BSD 猜想</a></li>
+<li>Brynjolfsson、Chandar、Chen,<a target="_blank" rel="noopener" href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/">Canaries in the Coal Mine?</a>(2026-08 修订)</li>
+<li>Yash Thakker,explainx.ai,<a target="_blank" rel="noopener" href="https://explainx.ai/blog/nyt-ai-entry-level-hiring-evidence-census-cleveland-fed-mit-microsoft-29-percent-december-2026">Is AI Slowing Entry-Level Hiring?</a>(2026-12-22)</li>
+<li>Anthropic 与 OpenAI,<a target="_blank" rel="noopener" href="https://www.anthropic.com/news/joint-statement-cryptography">密码学联合声明</a>(2026-12-05)</li>
+<li>News-Medical,<a target="_blank" rel="noopener" href="https://www.news-medical.net/news/20260910/Generative-AI-driven-drug-Rentosertib-enters-Phase-III-trial-for-idiopathic-pulmonary-fibrosis.aspx">Rentosertib 进入三期临床</a>(2026-09-10)</li>
+<li>Cottier 等,Epoch AI,<a target="_blank" rel="noopener" href="https://epoch.ai/data-insights/llm-inference-price-trends">LLM inference prices have fallen rapidly but unequally</a>(2025-03)</li>
+</ol>
+<blockquote>
+<p>本文由 ByteVibe 撰写(AI 辅助研究整理)。文中观点的原始出处均已在正文与参考文献中标注,版权归原作者所有。</p>
+</blockquote>
+
+        </div>
+        
+        <footer class="post-footer">
+          <nav class="post-nav">
+            
+            <a class="post-nav-item post-nav-prev" href="/2026/12/23/how-far-from-extinction/">
+              <span class="post-nav-label">← 上一篇</span>
+              <span class="post-nav-title">人类离毁灭还有多远?把几份严肃的估算摆在一起看</span>
+            </a>
+            
+            
+            <a class="post-nav-item post-nav-next" href="/2026/11/13/nvidia-after-jensen-huang/">
+              <span class="post-nav-label">下一篇 →</span>
+              <span class="post-nav-title">黄仁勋走了:装机的人、用 AI 的人、看大盘的人,各该担心什么</span>
+            </a>
+            
+          </nav>
+        </footer>
+      </div>
+
+      <!-- 3. Right Sidebar: Outline TOC Jump -->
+      <aside class="post-sidebar-right">
+        
+          <div class="toc-sticky">
+            <h3 class="toc-title">目录大纲</h3>
+            <ol class="toc-list"><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E4%B8%80%E6%8A%8A%E5%A5%BD%E6%87%82%E7%9A%84%E5%B0%BA%E5%AD%90-%E5%AE%83%E8%83%BD%E7%8B%AC%E7%AB%8B%E5%B9%B2%E5%A4%9A%E4%B9%85%E7%9A%84%E6%B4%BB"><span class="toc-list-text">一把好懂的尺子:它能独立干多久的活</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E6%95%B0%E5%AD%A6-%E4%B8%80%E5%B9%B4%E4%B9%8B%E5%86%85-%E4%BB%8E%E5%AD%A6%E7%94%9F%E5%88%B0%E5%AF%B9%E6%89%8B"><span class="toc-list-text">数学:一年之内,从学生到对手</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E7%94%A8%E8%BF%99%E6%9D%A1%E8%A7%84%E5%BE%8B%E7%9C%8B%E5%85%B6%E4%BB%96%E9%A2%86%E5%9F%9F"><span class="toc-list-text">用这条规律看其他领域</span></a><ol class="toc-list-child"><li class="toc-list-item toc-list-level-3"><a class="toc-list-link" href="#%E5%86%99%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%88%9D%E7%BA%A7%E5%B2%97%E4%BD%8D-%E9%97%A8%E5%9C%A8%E5%8F%98%E7%AA%84"><span class="toc-list-text">写代码与初级岗位:门在变窄</span></a></li><li class="toc-list-item toc-list-level-3"><a class="toc-list-link" href="#%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8-%E8%BF%9E%E5%8A%A0%E5%AF%86%E9%83%BD%E8%A6%81%E6%8F%90%E5%89%8D%E6%8D%A2"><span class="toc-list-text">网络安全:连加密都要提前换</span></a></li><li class="toc-list-item toc-list-level-3"><a class="toc-list-link" href="#%E5%88%B6%E8%8D%AF-%E6%9C%80%E5%80%BC%E5%BE%97%E6%9C%9F%E5%BE%85-%E4%B9%9F%E6%9C%80%E6%80%A5%E4%B8%8D%E6%9D%A5"><span class="toc-list-text">制药:最值得期待,也最急不来</span></a></li></ol></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E4%BB%B7%E6%A0%BC%E6%8E%89%E5%BE%97%E6%AF%94%E8%83%BD%E5%8A%9B%E6%B6%A8%E5%BE%97%E8%BF%98%E5%BF%AB"><span class="toc-list-text">价格掉得比能力涨得还快</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E5%AF%B9%E4%BD%A0%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-list-text">对你有什么用</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-list-text">参考文献</span></a></li></ol>
+          </div>
+        
+      </aside>
+    </div>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer">
+  <div class="container">
+    <div class="footer-content">
+      <p class="copyright">&copy; 2026 ByteVibe. All rights reserved.</p>
+      <p class="powered-by">Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a></p>
+      
+      <div class="social-links">
+        
+          <a class="social-link" href="https://github.com/notSomeshi" target="_blank" rel="noopener noreferrer">GitHub</a>
+        
+      </div>
+      
+    </div>
+  </div>
+</footer>
+
+  <div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-backdrop" id="searchBackdrop"></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="搜索文章…" autocomplete="off" spellcheck="false">
+      <button class="search-close" id="searchClose" aria-label="关闭搜索">ESC</button>
+    </div>
+    <div class="search-results" id="searchResults">
+      <p class="search-hint">输入关键词搜索标题、标签与正文</p>
+    </div>
+  </div>
+</div>
+
+  <button class="scroll-to-top" id="scrollToTop" aria-label="回到顶部">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+</body>
+</html>

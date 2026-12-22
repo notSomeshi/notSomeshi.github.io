@@ -6,40 +6,42 @@
 
 ## 核心页面
 
-- [模型天梯](https://notsomeshi.github.io/rankings/):前 20 个大模型的综合排名(Arena、Artificial Analysis、LiveBench 2.0、SWE-bench Verified 四家实测分加权),附订阅与 API 性价比表、Agent 平台表、评测成本图。快照 2026-12-15
+- [模型天梯](https://notsomeshi.github.io/rankings/):前 20 个大模型的综合排名(Artificial Analysis、Arena 对话投票、LiveBench、Arena Agent 实战 四家实测分加权),附订阅与 API 性价比表、Agent 平台表、评测成本图。快照 2026-12-23
 - [选购助手](https://notsomeshi.github.io/advisor/):按预算和用途推荐 AI 订阅或 API 方案
 - [关于](https://notsomeshi.github.io/about/):数据口径与更新规则
 - [RSS](https://notsomeshi.github.io/atom.xml) · [Sitemap](https://notsomeshi.github.io/sitemap.xml)
 
-## 模型天梯(快照 2026-12-15,默认权重)
+## 模型天梯(快照 2026-12-23,默认权重)
 
-| 名次 | 模型 | 厂商 | 综合分 | Arena | AA 指数 | LiveBench | SWE-V |
+| 名次 | 模型 | 厂商 | 综合分 | AA 指数 | Arena | LiveBench | Agent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Gemini 4 Carbon | Google | 89.2 | 1527 | 60 | — | — |
-| 2 | Claude Fable 5.2 | Anthropic | 85.1 | 1502 | 65 | 84.9 | — |
-| 3 | Gemini 4 Neon | Google | 80.5 | 1512 | 62 | — | — |
-| 4 | Claude Opus 5.5 | Anthropic | 76.8 | 1507 | 59 | 83.4 | — |
-| 5 | Claude Fable 5 | Anthropic | 72.8 | 1504 | — | — | 95 |
-| 6 | Gemini 4 Argon | Google | 63.7 | 1520 | 51 | 77.7 | — |
-| 7 | Claude Fable 5.1 | Anthropic | 59.9 | 1502 | 49 | 84 | — |
-| 8 | GPT-5.6 Sol | OpenAI | 57.9 | 1485 | — | — | 96.2 |
-| 9 | GPT-6 Astra | OpenAI | 56.5 | 1475 | 57 | 84.5 | — |
-| 10 | GPT-6.1 Sol | OpenAI | 52.8 | 1482 | 55 | 81.4 | — |
-| 11 | Gemini 4 Hydrogen | Google | 44.2 | 1490 | 54 | — | — |
-| 12 | Claude Opus 5 | Anthropic | 43.2 | 1490 | 44 | — | 97 |
-| 13 | GPT-6.2 Astra | OpenAI | 41.6 | 1467 | 62 | — | — |
-| 14 | Claude Sonnet 5.5 | Anthropic | 40.6 | 1473 | 55 | 77 | — |
-| 15 | GPT-6.1 Terra | OpenAI | 38.0 | 1474 | 51 | 78.8 | — |
-| 16 | Muse Wonder | Meta | 37.5 | 1512 | 44 | 70.7 | — |
-| 17 | Kimi K3(开源) | Moonshot | 35.5 | 1488 | — | 65 | 93.4 |
-| 18 | Claude Opus 4.7 | Anthropic | 35.2 | 1501 | — | — | 82 |
-| 19 | Claude Opus 4.8 | Anthropic | 34.7 | 1482 | — | — | 88.6 |
-| 20 | GPT-6.2 Sol | OpenAI | 28.1 | 1464 | 57 | — | — |
+| 1 | Claude Opus 5.6 | Anthropic | 100.0 | 65 | — | 87.4 | — |
+| 2 | GPT-6.3 Astra | OpenAI | 90.5 | 61 | 1552 | 85 | 29.7 |
+| 3 | Claude Fable 5.2 | Anthropic | 84.0 | 62 | 1506 | 85.1 | 35 |
+| 4 | Claude Sonnet 5.6 | Anthropic | 80.3 | 59 | — | 82.8 | — |
+| 5 | Gemini 4 Neon | Google | 77.4 | 59 | 1514 | 85.7 | 23.8 |
+| 6 | Gemini 4 Carbon | Google | 71.5 | 55 | 1528 | 82.1 | 21.6 |
+| 7 | Gemini Helium | Google | 61.1 | 55 | 1497 | 80.9 | 18.3 |
+| 8 | Gemini 4 Hydrogen | Google | 48.7 | 50 | 1495 | 75.4 | 16.7 |
+| 9 | GPT-6.2 Sol | OpenAI | 48.5 | 54 | 1466 | 80 | 12.2 |
+| 10 | GPT-6.1 Terra | OpenAI | 41.5 | 47 | 1475 | 76.9 | 13.8 |
+| 11 | Kimi K3.2 Flash | Moonshot | 36.6 | 43 | — | — | 14.6 |
+| 12 | Muse Wonder | Meta | 26.6 | 40 | 1514 | 67.8 | 1.9 |
+| 13 | MiniMax-M4(开源) | MiniMax | 24.7 | 43 | 1459 | 69.9 | 11.6 |
+| 14 | Kimi K3.1 Pro(开源) | Moonshot | 23.1 | 43 | 1485 | 66.3 | 5.8 |
+| 15 | Qwen4 Max | Alibaba | 18.6 | 39 | — | 69.3 | 6.8 |
+| 16 | DeepSeek V4.1 Flash 1214(开源) | DeepSeek | 17.8 | 38 | — | 70.2 | 5.5 |
+| 17 | Mistral 5 Flash(开源) | Mistral | 12.3 | 37 | 1443 | 70 | 5.6 |
+| 18 | GLM-5.4(开源) | Z.ai | 8.7 | 37 | — | 66.1 | 3.6 |
+| 19 | Muse Ember 1.1 | Meta | 6.4 | 37 | — | 66.3 | 0.1 |
+| 20 | Tencent Hy4 | Tencent | 5.4 | 32 | — | — | 4.8 |
 
-综合分 = 各机构分数在上榜 20 个模型内 min-max 归一到 0–100 后按权重平均,缺失项不计权重。权重:Arena 30%、Artificial Analysis 25%、LiveBench 2.0 25%、SWE-bench Verified(Vals.ai) 20%。
+综合分 = 各机构分数在上榜 20 个模型内 min-max 归一到 0–100 后按权重平均,缺失项不计权重。权重:Artificial Analysis 30%、Arena 对话投票 25%、LiveBench 25%、Arena Agent 实战 20%。
 
 ## 文章
 
+- [人类离毁灭还有多远?把几份严肃的估算摆在一起看](https://notsomeshi.github.io/2026/12/23/how-far-from-extinction/)(2026-12-23):没有人知道答案。但确实有人认真估过,而且不止一拨。 有意思的是,他们给出的数字能差几十倍。这篇不挑一个最吓人的念给你听,而是把几份估算放在一起,看看差在哪、哪些事已经发生、普通人该担心到什么程度。
+- [从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁](https://notsomeshi.github.io/2026/12/23/ai-speed-2026/)(2026-12-23):2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&quot;百万美元版本&quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…
 - [黄仁勋走了:装机的人、用 AI 的人、看大盘的人,各该担心什么](https://notsomeshi.github.io/2026/11/13/nvidia-after-jensen-huang/)(2026-11-13):11 月 12 日,英伟达董事会宣布:黄仁勋辞去总裁、CEO 与董事职务,即刻生效。他从 1993 年创办这家公司起当了 33 年 CEO,离开时英伟达是全世界最重要的 AI 芯片供应商。 这件事被讨论最多的是丑闻本身。这篇不评判个人,只回答三类读者真正关心的问题:显卡会不会因…
 - [从零养一只 DeepSeek 小鲸鱼:QQ、微信、冷热记忆,还能远程帮你操作电脑](https://notsomeshi.github.io/2026/11/04/build-your-own-deepseek-whale-bot/)(2026-11-04):最近 QQ 群里冒出不少&quot;小鲸鱼&quot;:一个用 DeepSeek 当大脑、住在聊天软件里的 AI 群友。GitHub 上同名或同类的项目已经有好几个,做法各不相同。 这篇不推荐某一个现成项目,而是带你用官方和主流开源组件,自己拼一只。目标是四件事: 能在 QQ …
 - [DeepSeek 开源了自家“后厨”:你用不上,但它会改变你买到的 DeepSeek](https://notsomeshi.github.io/2026/10/22/deepseek-deepinfer-open-source/)(2026-10-22):10 月下旬,DeepSeek 在 GitHub 上放出了 DeepInfer——它自己线上服务用的那套推理引擎。几天之内收获近两万颗星,中文圈的标题大多是&quot;DeepSeek 又开源了&quot;。 先说结论:绝大多数读者自己用不上它,但它会实实在在地影响你从第三方平…
