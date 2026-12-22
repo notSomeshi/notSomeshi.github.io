@@ -37,6 +37,11 @@
       if (localStorage.getItem('fontsize') === 'large') {
         document.documentElement.setAttribute('data-fontsize', 'large');
       }
+      // 特效档位:选过的照旧;没选过时,Chromium 上不超过 4 核或 2GB 内存的机器直接用流畅档(其余由 main.js 实测)
+      var fx = localStorage.getItem('bv-fx'), mem = navigator.deviceMemory;
+      if (fx === 'lite' || fx === 'auto' || (!fx && mem && (mem <= 2 || navigator.hardwareConcurrency <= 4))) {
+        document.documentElement.setAttribute('data-fx', 'lite');
+      }
       var t = localStorage.getItem('theme');
       if (t === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');

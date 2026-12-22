@@ -387,13 +387,45 @@ document.addEventListener('DOMContentLoaded', function () {
        整块变成一层蒙版(预览 v1 就栽在外层 filter: drop-shadow 上)。玻璃的祖先链上不要放这些属性。
      参考实现与调参记录:.claude/skills/update-site-data/reference/glass-demo/
      ========================================== */
+  /* 特效档位:<html data-fx="lite"> = 流畅档,关掉所有毛玻璃、折射和扭曲(样式在 style.css 末尾)。
+     首屏由 head.ejs 按硬件先猜一次;之后滚动时实测帧间隔,连续两轮低于约 35 帧就自动切过去。
+     页面上手动选过的(bv-fx = lite / full)不再自动改 */
+  var GFX = (function () {
+    var root = document.documentElement, KEY = 'bv-fx', saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    function lite() { return root.getAttribute('data-fx') === 'lite'; }
+    function set(mode, store) {
+      if (mode === 'lite') root.setAttribute('data-fx', 'lite'); else root.removeAttribute('data-fx');
+      try { localStorage.setItem(KEY, store || mode); } catch (e) {}
+      saved = store || mode;
+      LG.refresh();
+      document.querySelectorAll('[data-fx-set]').forEach(function (b) { b.classList.toggle('is-active', b.dataset.fxSet === mode); });
+    }
+    var gaps = [], slow = 0, last = 0, lastScroll = 0, running = false;
+    function tick(t) {
+      if (last) gaps.push(t - last);
+      last = t;
+      if (gaps.length >= 20) {
+        var mid = gaps.sort(function (a, b) { return a - b; })[10];
+        gaps = [];
+        slow = mid > 28 ? slow + 1 : 0;
+        if (slow >= 2 || mid > 50) { running = false; set('lite', 'auto'); return; }
+      }
+      if (t - lastScroll < 200) requestAnimationFrame(tick); else { running = false; last = 0; }
+    }
+    window.addEventListener('scroll', function () {
+      if (saved || lite()) return;
+      lastScroll = performance.now();
+      if (!running) { running = true; last = 0; requestAnimationFrame(tick); }
+    }, { passive: true });
+    return { lite: lite, set: set };
+  })();
+
   var LG = (function () {
     var NS = 'http://www.w3.org/2000/svg';
     var UA = navigator.userAgent;
     var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
     var ON = /Chrome\/\d/.test(UA) && !/Firefox\//.test(UA) && !mq('(prefers-reduced-transparency: reduce)');
-    // 低配设备:大面积的行(data-lg-heavy)只做磨砂 —— 滚动时每一帧都要重算折射
-    var LITE = (navigator.hardwareConcurrency || 8) <= 4;
     var defs = null, cache = {}, uid = 0, watched = [];
     var CM = ['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
               '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
@@ -481,9 +513,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var S = parseFloat(d.lgScale) || 34, blur = d.lgBlur || '1', chroma = d.lgChroma !== '0';
       var rad = parseFloat(d.lgRadius) || 20;
       var key = [w, h, shape, bevel, S, chroma ? 1 : 0, rad].join('|');
-      if (el._lgKey === key) return;
+      // 流畅档不算折射;不支持的浏览器交给 CSS 的磨砂兜底
+      if (!ON || GFX.lite() || el._lgKey === key) return;
       el._lgKey = key;
-      if (!ON || (LITE && d.lgHeavy)) return;      // 交给 CSS 的磨砂兜底
       ensureDefs();
       var id;
       if (d.lgOwn) {   // 透镜:滑动时宽度逐帧在变,用自己的滤镜原地更新,别塞进缓存
@@ -567,7 +599,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* 水印液体扭曲:0 → 22 → 0,约 800ms。容器挂 .lg-jelly 期间 CSS 给水印套上 #lgJelly 滤镜 */
     var jellyRaf = 0;
     function jelly(box) {
-      if (!box || mq('(prefers-reduced-motion: reduce)')) return;
+      if (!box || GFX.lite() || mq('(prefers-reduced-motion: reduce)')) return;
       ensureDefs();
       var map = document.getElementById('lgJellyMap'), t0 = performance.now();
       cancelAnimationFrame(jellyRaf);
@@ -580,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
       })(t0);
     }
 
-    return { watch: watch, seg: seg, jelly: jelly };
+    return { watch: watch, seg: seg, jelly: jelly, refresh: function () { watched.forEach(apply); } };
   })();
 
   /* 把玻璃挂到当前页面的组件上。幂等:PJAX 换页后重复调用只会处理新出现的元素 */
@@ -1410,6 +1442,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var emptyEl = document.getElementById('rkEmpty');
     var searchEl = document.getElementById('rkSearch');
 
+    // 按访客当天算,静态页放几天也不会过时
+    function daysAgo(date) {
+      if (!date) return null;
+      var p = date.split('-'), now = new Date();
+      return Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(p[0], p[1] - 1, p[2])) / 864e5));
+    }
+    function agoText(n) { return n === 0 ? '今天' : n === 1 ? '昨天' : n + ' 天前'; }
+
     function metricOf(inst) { return DIMS[state.dim].metrics[inst]; }
 
     function rawScore(model, inst) {
@@ -1531,89 +1571,125 @@ document.addEventListener('DOMContentLoaded', function () {
       }).join('') + '</span>';
     }
 
-    function render(animate) {
-      var res = compute();
-      var act = res.act;
+    // 行只建一次,之后只改变了的格子、只挪变了位置的行 —— 老机器上重建 20 行带玻璃的表格要上百毫秒
+    var rowEls = {}, colSig = '', headSig = '', narrow = null;
 
-      // FLIP 第一步:记录每行旧位置
-      var prev = {};
-      if (animate) {
-        bodyEl.querySelectorAll('tr[data-id]').forEach(function (tr) {
-          prev[tr.dataset.id] = tr.getBoundingClientRect().top;
-        });
-      }
+    function cellsHtml(r, act, colLabels) {
+      return act.map(function (k) {
+        var c = r.cells[k];
+        var th = ' data-th="' + (colLabels[k] || [INSTS[k].short])[0] + '"';
+        if (!c) return '<td class="rk-miss"' + th + ' title="该机构暂未收录此模型">—</td>';
+        return '<td' + th + '><span class="rk-raw">' + c.raw + '</span><span class="rk-norm">' + c.norm.toFixed(0) + '</span></td>';
+      }).join('');
+    }
 
-      var h = '<tr><th class="rk-col-rank">#</th><th class="rk-col-model">模型</th>';
+    function rowHtml(m) {
+      var ago = daysAgo(m.released);
+      return '<tr data-id="' + m.id + '">' +
+        '<td class="rk-col-rank"><span class="rk-row-glass lg" data-lg-chroma="0" data-lg-scale="30" data-lg-bevel="22" data-lg-blur="1.4" aria-hidden="true"></span><span class="rk-rank-num"></span></td>' +
+        '<td class="rk-col-model">' + ghostHtml(m.vendor) + '<span class="rk-mwrap"><span>' +
+          '<a class="rk-model-link" href="' + m.url + '" target="_blank" rel="noopener">' + m.name + '</a>' +
+          (ago != null && ago <= 14 ? '<span class="rk-new" title="' + m.released + ' 发布">' + agoText(ago) + '</span>' : '') +
+          '<span class="rk-vendor">' + m.vendor + (m.open ? ' · <em class="rk-open">开源权重</em>' : '') + '</span>' +
+          modHtml(m.mod) +
+        '</span></span></td>' +
+        '<td class="rk-col-comp"><div class="rk-bar"><i></i></div><span class="rk-comp-num"></span></td>' +
+        '<td class="rk-col-cov"></td></tr>';
+    }
+
+    // quiet:拖滑杆时用,行照样滑动,但水印不扭曲
+    function render(animate, quiet) {
+      var res = compute(), act = res.act;
       // 维度可以覆盖表头:同一家机构在不同维度下取的是不同指标(如「省心度」里 AA 那一列是可靠性,不是智能指数)
       var colLabels = DIMS[state.dim].labels || {};
-      act.forEach(function (k) {
-        var lab = colLabels[k] || [INSTS[k].short, INSTS[k].unit];
-        h += '<th class="rk-sortable' + (state.sortBy === k ? ' is-sorted' : '') + '" data-sort="' + k + '">' +
-          lab[0] + '<span class="rk-unit">' + lab[1] + '</span></th>';
-      });
-      h += '<th class="rk-sortable rk-col-comp' + (state.sortBy === 'composite' ? ' is-sorted' : '') + '" data-sort="composite">综合分<span class="rk-unit">0-100</span></th>' +
-        '<th class="rk-col-cov">覆盖</th></tr>';
-      headEl.innerHTML = h;
+      var sig = state.dim + '|' + act.join();
 
-      // 窄屏行变成两层小卡片(style.css 640px 段),胶囊圆角改成固定半径,列数交给 CSS 排
-      var narrow = window.matchMedia('(max-width: 640px)').matches;
-      var glass = narrow ? 'data-lg-shape="round" data-lg-radius="20"' : 'data-lg-shape="pill"';
+      if (headSig !== sig + state.sortBy) {
+        headSig = sig + state.sortBy;
+        headEl.innerHTML = '<tr><th class="rk-col-rank">#</th><th class="rk-col-model">模型</th>' + act.map(function (k) {
+          var lab = colLabels[k] || [INSTS[k].short, INSTS[k].unit];
+          return '<th class="rk-sortable' + (state.sortBy === k ? ' is-sorted' : '') + '" data-sort="' + k + '">' +
+            lab[0] + '<span class="rk-unit">' + lab[1] + '</span></th>';
+        }).join('') + '<th class="rk-sortable rk-col-comp' + (state.sortBy === 'composite' ? ' is-sorted' : '') + '" data-sort="composite">综合分<span class="rk-unit">0-100</span></th>' +
+          '<th class="rk-col-cov">覆盖</th></tr>';
+      }
+
+      var cur = Array.prototype.slice.call(bodyEl.children);
+      var next = res.rows.map(function (r) { return r.model.id; });
+      var reorder = cur.map(function (tr) { return tr.dataset.id; }).join() !== next.join();
+
+      // FLIP 第一步:一次读完旧位置,再动 DOM(读写交错会逼浏览器反复重排)
+      var prev = {};
+      if (animate && reorder) cur.forEach(function (tr) { prev[tr.dataset.id] = tr.getBoundingClientRect().top; });
+
+      var missing = res.rows.filter(function (r) { return !rowEls[r.model.id]; });
+      if (missing.length) {
+        var tmp = document.createElement('tbody');
+        tmp.innerHTML = missing.map(function (r) { return rowHtml(r.model); }).join('');
+        Array.prototype.slice.call(tmp.children).forEach(function (tr) { rowEls[tr.dataset.id] = tr; });
+      }
       bodyEl.style.setProperty('--n', act.length);
-      bodyEl.innerHTML = res.rows.map(function (r, i) {
-        var m = r.model;
-        var cellsHtml = act.map(function (k) {
-          var c = r.cells[k];
-          var th = ' data-th="' + (colLabels[k] || [INSTS[k].short])[0] + '"';
-          if (!c) return '<td class="rk-miss"' + th + ' title="该机构暂未收录此模型">—</td>';
-          return '<td' + th + '><span class="rk-raw">' + c.raw + '</span><span class="rk-norm">' + c.norm.toFixed(0) + '</span></td>';
-        }).join('');
+
+      res.rows.forEach(function (r, i) {
+        var tr = rowEls[r.model.id];
+        if (tr._sig !== sig) {
+          tr._sig = sig;
+          tr.querySelectorAll('td[data-th]').forEach(function (td) { td.remove(); });
+          tr.querySelector('.rk-col-comp').insertAdjacentHTML('beforebegin', cellsHtml(r, act, colLabels));
+          tr.querySelector('.rk-col-cov').textContent = r.coverage + '/' + r.total;
+        }
+        var rank = state.sortBy === 'composite' && r.composite == null ? '—' : i + 1 < 10 ? '0' + (i + 1) : '' + (i + 1);
         var comp = r.composite == null ? '—' : r.composite.toFixed(1);
-        return '<tr data-id="' + m.id + '">' +
-          '<td class="rk-col-rank"><span class="rk-row-glass lg" ' + glass + ' data-lg-chroma="0" data-lg-scale="30" data-lg-bevel="22" data-lg-blur="1.4" data-lg-heavy="1" aria-hidden="true"></span>' +
-            (state.sortBy === 'composite' && r.composite == null ? '—' : i + 1 < 10 ? '0' + (i + 1) : i + 1) + '</td>' +
-          '<td class="rk-col-model">' + ghostHtml(m.vendor) + '<span class="rk-mwrap"><span>' +
-            '<a class="rk-model-link" href="' + m.url + '" target="_blank" rel="noopener">' + m.name + '</a>' +
-            '<span class="rk-vendor">' + m.vendor + (m.open ? ' · <em class="rk-open">开源权重</em>' : '') + '</span>' +
-            modHtml(m.mod) +
-          '</span></span></td>' +
-          cellsHtml +
-          '<td class="rk-col-comp"><div class="rk-bar"><i style="width:' + (r.composite || 0) + '%"></i></div><span class="rk-comp-num">' + comp + '</span></td>' +
-          '<td class="rk-col-cov">' + r.coverage + '/' + r.total + '</td>' +
-          '</tr>';
-      }).join('');
+        if (tr._rank !== rank) tr.querySelector('.rk-rank-num').textContent = tr._rank = rank;
+        if (tr._comp !== comp) {
+          tr.querySelector('.rk-comp-num').textContent = tr._comp = comp;
+          tr.querySelector('.rk-bar i').style.width = (r.composite || 0) + '%';
+        }
+        if (reorder && bodyEl.children[i] !== tr) bodyEl.insertBefore(tr, bodyEl.children[i] || null);
+      });
+      while (bodyEl.children.length > res.rows.length) bodyEl.removeChild(bodyEl.lastChild);
       emptyEl.hidden = res.rows.length > 0;
-      bodyEl.querySelectorAll('.rk-row-glass').forEach(LG.watch);
+
+      // 窄屏行变成两层小卡片(style.css 640px 段),胶囊圆角改成固定半径
+      var isNarrow = window.matchMedia('(max-width: 640px)').matches;
+      if (missing.length || narrow !== isNarrow) {
+        narrow = isNarrow;
+        Object.keys(rowEls).forEach(function (id) {
+          var g = rowEls[id].querySelector('.rk-row-glass');
+          g.dataset.lgShape = narrow ? 'round' : 'pill';
+          g.dataset.lgRadius = '20';
+          LG.watch(g);
+        });
+      }
 
       // FLIP 第二步:从旧位置弹到新位置(回弹曲线、逐行错开);新出现的行淡入。
       // 移动的这 0.8 秒里行玻璃降级成普通磨砂(.is-sorting)—— 行在动,折射要逐帧重算,而注意力在弹跳和水印上
-      if (animate) {
-        var moved = 0;
-        app.classList.add('is-sorting');
-        clearTimeout(app._sortT);
-        app._sortT = setTimeout(function () { app.classList.remove('is-sorting'); }, 1000);
-        bodyEl.querySelectorAll('tr[data-id]').forEach(function (tr, idx) {
-          var was = prev[tr.dataset.id];
-          if (was == null) {
-            tr.style.opacity = '0';
-            requestAnimationFrame(function () {
-              tr.style.transition = 'opacity 0.3s ease';
-              tr.style.opacity = '1';
-            });
-            return;
-          }
-          var dy = was - tr.getBoundingClientRect().top;
-          if (dy) {
-            moved++;
-            tr.style.transform = 'translateY(' + dy + 'px)';
-            tr.style.transition = 'none';
-            requestAnimationFrame(function () {
-              tr.style.transition = 'transform 0.78s var(--lg-spring) ' + (Math.min(idx, 20) * 18) + 'ms';
-              tr.style.transform = '';
-            });
-          }
-        });
-        if (moved) LG.jelly(bodyEl);
-      }
+      if (!animate || !reorder) return;
+      app.classList.add('is-sorting');
+      clearTimeout(app._sortT);
+      app._sortT = setTimeout(function () { app.classList.remove('is-sorting'); }, 1000);
+      var trs = res.rows.map(function (r) { return rowEls[r.model.id]; });
+      trs.forEach(function (tr) { tr.style.transition = 'none'; tr.style.transform = ''; tr.style.opacity = ''; });
+      var dys = trs.map(function (tr) {
+        var was = prev[tr.dataset.id];
+        return was == null ? null : was - tr.getBoundingClientRect().top;
+      });
+      trs.forEach(function (tr, i) {
+        if (dys[i] == null) tr.style.opacity = '0';
+        else if (dys[i]) tr.style.transform = 'translateY(' + dys[i] + 'px)';
+      });
+      void bodyEl.offsetWidth;
+      trs.forEach(function (tr, i) {
+        if (dys[i] == null) { tr.style.transition = 'opacity 0.3s ease'; tr.style.opacity = ''; }
+        else if (dys[i]) { tr.style.transition = 'transform 0.78s var(--lg-spring) ' + (i * 18) + 'ms'; tr.style.transform = ''; }
+      });
+      if (!quiet && dys.some(Boolean)) LG.jelly(bodyEl);
+    }
+
+    // 滑杆和输入框一秒能触发上百次,合并到每帧最多画一次
+    var renderRaf = 0;
+    function renderSoon() {
+      if (!renderRaf) renderRaf = requestAnimationFrame(function () { renderRaf = 0; render(true, true); });
     }
 
     function renderInsts() {
@@ -1667,7 +1743,7 @@ document.addEventListener('DOMContentLoaded', function () {
       state.weights[sl.dataset.weight] = +sl.value;
       var num = instsEl.querySelector('[data-wnum="' + sl.dataset.weight + '"]');
       if (num) num.textContent = sl.value;
-      render(true);
+      renderSoon();
     });
 
     // 列头排序
@@ -1681,11 +1757,19 @@ document.addEventListener('DOMContentLoaded', function () {
     // 搜索
     searchEl.addEventListener('input', function () {
       state.query = searchEl.value;
-      render(true);
+      renderSoon();
     });
 
     renderInsts();
     render(false);
+
+    /* --- 刚上线:把发布日期换成"几天前",超过 30 天的不再算新 --- */
+    document.querySelectorAll('.rk-fresh-item').forEach(function (li) {
+      var n = daysAgo(li.dataset.date);
+      li.hidden = n > 30;
+      li.querySelector('time').textContent = agoText(n);
+      li.classList.toggle('is-hot', n <= 3);
+    });
 
     /* --- 板块切换(能力天梯 / 订阅性价比) --- */
     var boardTabs = document.querySelectorAll('.rk-board-tab');
@@ -1730,7 +1814,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var densityBox = document.getElementById('rkDensity');
     if (densityBox) {
       var section = document.querySelector('.rankings-section');
-      var btns = densityBox.querySelectorAll('.rk-density-btn');
+      var btns = densityBox.querySelectorAll('[data-density]');
 
       function applyDensity(mode) {
         section.classList.toggle('rk-lite', mode === 'lite');
@@ -1746,6 +1830,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
       btns.forEach(function (b) {
         b.addEventListener('click', function () { applyDensity(b.dataset.density); });
+      });
+      densityBox.querySelectorAll('[data-fx-set]').forEach(function (b) {
+        b.classList.toggle('is-active', (b.dataset.fxSet === 'lite') === GFX.lite());
+        b.addEventListener('click', function () { GFX.set(b.dataset.fxSet); });
       });
     }
 

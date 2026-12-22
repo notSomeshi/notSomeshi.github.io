@@ -6,7 +6,7 @@
 
 <title>从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁 | ByteVibe</title>
 <meta name="description" content="2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&amp;quot;百万美元版本&amp;quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…">
-<meta name="keywords" content="就业,AI 进展,数学,制药">
+<meta name="keywords" content="AI 进展,数学,就业,制药">
 <meta name="author" content="ByteVibe">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <link rel="canonical" href="https://notsomeshi.github.io/2026/12/23/ai-speed-2026/">
@@ -20,7 +20,7 @@
 <meta property="article:modified_time" content="2026-12-23T02:00:00.000Z">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁","description":"2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&quot;百万美元版本&quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…","inLanguage":"zh-CN","datePublished":"2026-12-23T02:00:00.000Z","dateModified":"2026-12-23T02:00:00.000Z","keywords":"就业, AI 进展, 数学, 制药","articleSection":"行业观察","author":{"@type":"Organization","name":"ByteVibe","url":"https://notsomeshi.github.io/"},"publisher":{"@type":"Organization","name":"ByteVibe","url":"https://notsomeshi.github.io/"},"mainEntityOfPage":"https://notsomeshi.github.io/2026/12/23/ai-speed-2026/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"从 3 秒到 17 小时:AI 到底跑得多快,下一个被改写的是谁","description":"2019 年,GPT-2 能独立做完的事,人类大约 3 秒就能做完。今年 4 月,这个数字到了 17 小时。 12 月 20 日,OpenAI 公布了 BSD 猜想&quot;百万美元版本&quot;的证明。这是 9 月以来 AI 拿下的第三道千禧年难题。 这篇讲两件事:速度有…","inLanguage":"zh-CN","datePublished":"2026-12-23T02:00:00.000Z","dateModified":"2026-12-23T02:00:00.000Z","keywords":"AI 进展, 数学, 就业, 制药","articleSection":"行业观察","author":{"@type":"Organization","name":"ByteVibe","url":"https://notsomeshi.github.io/"},"publisher":{"@type":"Organization","name":"ByteVibe","url":"https://notsomeshi.github.io/"},"mainEntityOfPage":"https://notsomeshi.github.io/2026/12/23/ai-speed-2026/"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='0,0 100,0 100,78 78,100 0,100' fill='%23ffd802'/><text x='50' y='70' font-size='58' font-weight='800' font-family='ui-monospace,monospace' fill='%230d0d0f' text-anchor='middle'>B</text></svg>">
 <link rel="alternate" type="application/atom+xml" title="ByteVibe" href="/atom.xml">
 
@@ -38,6 +38,11 @@
       // 大字版:必须在首次绘制前打上,否则会先渲染小字再跳大
       if (localStorage.getItem('fontsize') === 'large') {
         document.documentElement.setAttribute('data-fontsize', 'large');
+      }
+      // 特效档位:选过的照旧;没选过时,Chromium 上不超过 4 核或 2GB 内存的机器直接用流畅档(其余由 main.js 实测)
+      var fx = localStorage.getItem('bv-fx'), mem = navigator.deviceMemory;
+      if (fx === 'lite' || fx === 'auto' || (!fx && mem && (mem <= 2 || navigator.hardwareConcurrency <= 4))) {
+        document.documentElement.setAttribute('data-fx', 'lite');
       }
       var t = localStorage.getItem('theme');
       if (t === 'light') {
@@ -378,11 +383,11 @@
           
           <div class="post-tags">
             
-              <a class="tag-pill" href="/tags/%E5%B0%B1%E4%B8%9A/">#就业</a>
-            
               <a class="tag-pill" href="/tags/AI-%E8%BF%9B%E5%B1%95/">#AI 进展</a>
             
               <a class="tag-pill" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a>
+            
+              <a class="tag-pill" href="/tags/%E5%B0%B1%E4%B8%9A/">#就业</a>
             
               <a class="tag-pill" href="/tags/%E5%88%B6%E8%8D%AF/">#制药</a>
             

@@ -37,6 +37,11 @@
       if (localStorage.getItem('fontsize') === 'large') {
         document.documentElement.setAttribute('data-fontsize', 'large');
       }
+      // 特效档位:选过的照旧;没选过时,Chromium 上不超过 4 核或 2GB 内存的机器直接用流畅档(其余由 main.js 实测)
+      var fx = localStorage.getItem('bv-fx'), mem = navigator.deviceMemory;
+      if (fx === 'lite' || fx === 'auto' || (!fx && mem && (mem <= 2 || navigator.hardwareConcurrency <= 4))) {
+        document.documentElement.setAttribute('data-fx', 'lite');
+      }
       var t = localStorage.getItem('theme');
       if (t === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
@@ -264,11 +269,11 @@
           
           <div class="post-card-tags">
             
-              <a class="tag-pill" href="/tags/%E5%B0%B1%E4%B8%9A/">#就业</a>
-            
               <a class="tag-pill" href="/tags/AI-%E8%BF%9B%E5%B1%95/">#AI 进展</a>
             
               <a class="tag-pill" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a>
+            
+              <a class="tag-pill" href="/tags/%E5%B0%B1%E4%B8%9A/">#就业</a>
             
               <a class="tag-pill" href="/tags/%E5%88%B6%E8%8D%AF/">#制药</a>
             
@@ -404,9 +409,9 @@
           
           <div class="post-card-tags">
             
-              <a class="tag-pill" href="/tags/%E5%BC%80%E6%BA%90/">#开源</a>
-            
               <a class="tag-pill" href="/tags/DeepSeek/">#DeepSeek</a>
+            
+              <a class="tag-pill" href="/tags/%E5%BC%80%E6%BA%90/">#开源</a>
             
               <a class="tag-pill" href="/tags/%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E/">#推理引擎</a>
             
